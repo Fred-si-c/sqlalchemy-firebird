@@ -1,5 +1,6 @@
 import datetime as dt
 
+from os import environ
 from typing import Any
 from typing import Optional
 from sqlalchemy import Dialect, types as sqltypes
@@ -11,9 +12,10 @@ BINARY_CHARSET = "OCTETS"
 # Character set of NCHAR/NVARCHAR
 NATIONAL_CHARSET = "ISO8859_1"
 
+RENDER_BIND_CAST = environ.get('SQLALCHEMY_FIREBIRD_DISABLE_RENDER_BIND_CAST') not in {'1', 'yes', 'y', 'true'}
 
 class _FBString(sqltypes.String):
-    render_bind_cast = False
+    render_bind_cast = RENDER_BIND_CAST
 
     def __init__(self, length=None, charset=None, collation=None):
         super().__init__(length, collation)
@@ -67,7 +69,7 @@ class FBNVARCHAR(FBVARCHAR):
 
 
 class _FBNumeric(sqltypes.Numeric):
-    render_bind_cast = False
+    render_bind_cast = RENDER_BIND_CAST
 
     def bind_processor(self, dialect):
         return None  # Dialect supports_native_decimal = True (no processor needed)
@@ -115,19 +117,19 @@ class FBNUMERIC(_FBFixedPoint):
 
 
 class FBDATE(sqltypes.DATE):
-    render_bind_cast = False
+    render_bind_cast = RENDER_BIND_CAST
 
 
 class FBTIME(sqltypes.TIME):
-    render_bind_cast = False
+    render_bind_cast = RENDER_BIND_CAST
 
 
 class FBTIMESTAMP(sqltypes.TIMESTAMP):
-    render_bind_cast = False
+    render_bind_cast = RENDER_BIND_CAST
 
 
 class _FBInteger(sqltypes.Integer):
-    render_bind_cast = False
+    render_bind_cast = RENDER_BIND_CAST
 
 
 class FBSMALLINT(_FBInteger):
@@ -147,11 +149,11 @@ class FBINT128(_FBInteger):
 
 
 class FBBOOLEAN(sqltypes.BOOLEAN):
-    render_bind_cast = False
+    render_bind_cast = RENDER_BIND_CAST
 
 
 class _FBLargeBinary(sqltypes.LargeBinary):
-    render_bind_cast = False
+    render_bind_cast = RENDER_BIND_CAST
 
     def __init__(
         self, subtype=None, segment_size=None, charset=None, collation=None
