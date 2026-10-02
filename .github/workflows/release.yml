@@ -69,21 +69,3 @@ jobs:
           fail_on_unmatched_files: true
           prerelease: ${{ needs.build.outputs.prerelease }}
 
-  publish-pypi:
-    needs: build
-    if: needs.build.outputs.prerelease == 'false'   # finals only
-    runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/project/sqlalchemy-firebird/
-    permissions:
-      id-token: write                                # OIDC; no secrets
-    steps:
-      - name: Download distributions
-        uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
