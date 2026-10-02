@@ -47,7 +47,7 @@ class CompileTest(fixtures.TablesTest, AssertsCompiledSQL):
     def test_function(self):
         self.assert_compile(
             func.foo(1, 2),
-            "foo(CAST(:foo_1 AS INTEGER), CAST(:foo_2 AS INTEGER))",
+            "foo(:foo_1, :foo_2)",
         )
         self.assert_compile(func.current_time(), "CURRENT_TIME")
         self.assert_compile(func.foo(), "foo")
@@ -120,13 +120,13 @@ class CompileTest(fixtures.TablesTest, AssertsCompiledSQL):
         )
         self.assert_compile(
             u,
-            "UPDATE mytable SET name=CAST(:name AS VARCHAR(128)) "
+            "UPDATE mytable SET name=:name "
             "RETURNING mytable.myid, mytable.name",
         )
         u = update(table1).values(dict(name="foo")).returning(table1)
         self.assert_compile(
             u,
-            "UPDATE mytable SET name=CAST(:name AS VARCHAR(128)) "
+            "UPDATE mytable SET name=:name "
             "RETURNING mytable.myid, mytable.name, "
             "mytable.description",
         )
@@ -137,7 +137,7 @@ class CompileTest(fixtures.TablesTest, AssertsCompiledSQL):
         )
         self.assert_compile(
             u,
-            "UPDATE mytable SET name=CAST(:name AS VARCHAR(128)) "
+            "UPDATE mytable SET name=:name "
             "RETURNING CHAR_LENGTH(mytable.name) AS length_1",
         )
 
@@ -156,14 +156,14 @@ class CompileTest(fixtures.TablesTest, AssertsCompiledSQL):
         self.assert_compile(
             i,
             "INSERT INTO mytable (name) VALUES "
-            "(CAST(:name AS VARCHAR(128))) RETURNING mytable.myid, "
+            "(:name) RETURNING mytable.myid, "
             "mytable.name",
         )
         i = insert(table1).values(dict(name="foo")).returning(table1)
         self.assert_compile(
             i,
             "INSERT INTO mytable (name) VALUES "
-            "(CAST(:name AS VARCHAR(128))) RETURNING mytable.myid, "
+            "(:name) RETURNING mytable.myid, "
             "mytable.name, mytable.description",
         )
         i = (
@@ -174,7 +174,7 @@ class CompileTest(fixtures.TablesTest, AssertsCompiledSQL):
         self.assert_compile(
             i,
             "INSERT INTO mytable (name) VALUES "
-            "(CAST(:name AS VARCHAR(128))) RETURNING CHAR_LENGTH(mytable.name) "
+            "(:name) RETURNING CHAR_LENGTH(mytable.name) "
             "AS length_1",
         )
 
@@ -200,11 +200,11 @@ class CompileTest(fixtures.TablesTest, AssertsCompiledSQL):
         else:
             stmt = insert(table1).returning(table1.c.name, table1.c.value)
 
-        # Type MyString have render_bind_cast = False
+        # No bind cast: render_bind_cast is disabled on all types
         self.assert_compile(
             stmt,
             'INSERT INTO some_table (name, "value") '
-            "VALUES (CAST(:name AS BLOB SUB_TYPE TEXT), :value) RETURNING some_table.name, "
+            "VALUES (:name, :value) RETURNING some_table.name, "
             'lower(some_table."value") AS "value"',
         )
 
@@ -347,11 +347,11 @@ class CompileTest(fixtures.TablesTest, AssertsCompiledSQL):
     def test_substring(self):
         self.assert_compile(
             func.substring("abc", 1, 2),
-            "SUBSTRING(CAST(:substring_1 AS BLOB SUB_TYPE TEXT) FROM CAST(:substring_2 AS INTEGER) FOR CAST(:substring_3 AS INTEGER))",
+            "SUBSTRING(:substring_1 FROM :substring_2 FOR :substring_3)",
         )
         self.assert_compile(
             func.substring("abc", 1),
-            "SUBSTRING(CAST(:substring_1 AS BLOB SUB_TYPE TEXT) FROM CAST(:substring_2 AS INTEGER))",
+            "SUBSTRING(:substring_1 FROM :substring_2)",
         )
 
     def test_for_update(self):
@@ -362,7 +362,7 @@ class CompileTest(fixtures.TablesTest, AssertsCompiledSQL):
         self.assert_compile(
             table1.select().where(table1.c.myid == 7).with_for_update(),
             "SELECT mytable.myid, mytable.name, mytable.description "
-            "FROM mytable WHERE mytable.myid = CAST(:myid_1 AS INTEGER) FOR UPDATE",
+            "FROM mytable WHERE mytable.myid = :myid_1 FOR UPDATE",
         )
 
         self.assert_compile(
@@ -370,7 +370,7 @@ class CompileTest(fixtures.TablesTest, AssertsCompiledSQL):
             .where(table1.c.myid == 7)
             .with_for_update(nowait=True),
             "SELECT mytable.myid, mytable.name, mytable.description "
-            "FROM mytable WHERE mytable.myid = CAST(:myid_1 AS INTEGER) FOR UPDATE WITH LOCK",
+            "FROM mytable WHERE mytable.myid = :myid_1 FOR UPDATE WITH LOCK",
         )
 
         self.assert_compile(
@@ -378,7 +378,7 @@ class CompileTest(fixtures.TablesTest, AssertsCompiledSQL):
             .where(table1.c.myid == 7)
             .with_for_update(skip_locked=True),
             "SELECT mytable.myid, mytable.name, mytable.description "
-            "FROM mytable WHERE mytable.myid = CAST(:myid_1 AS INTEGER) "
+            "FROM mytable WHERE mytable.myid = :myid_1 "
             "FOR UPDATE WITH LOCK SKIP LOCKED",
         )
 

@@ -13,7 +13,7 @@ NATIONAL_CHARSET = "ISO8859_1"
 
 
 class _FBString(sqltypes.String):
-    render_bind_cast = True
+    render_bind_cast = False
 
     def __init__(self, charset: Optional[str] = None, **kw: Any):
         self.charset = charset
@@ -78,7 +78,7 @@ class FBNVARCHAR(FBVARCHAR, sqltypes.NVARCHAR):
 
 class FBFLOAT(sqltypes.FLOAT):
     __visit_name__ = "FLOAT"
-    render_bind_cast = True
+    render_bind_cast = False
 
     def __init__(self, precision=None, **kwargs):
         # FLOAT doesn't accept 'scale' parameter, filter it out
@@ -98,7 +98,7 @@ class FBFLOAT(sqltypes.FLOAT):
 
 class FBDOUBLE_PRECISION(sqltypes.DOUBLE_PRECISION):
     __visit_name__ = "DOUBLE_PRECISION"
-    render_bind_cast = True
+    render_bind_cast = False
 
     def __init__(self, precision=None, **kwargs):
         # DOUBLE_PRECISION doesn't accept 'scale' parameter, filter it out
@@ -118,7 +118,7 @@ class FBDOUBLE_PRECISION(sqltypes.DOUBLE_PRECISION):
 
 class FBDECFLOAT(sqltypes.Numeric):
     __visit_name__ = "DECFLOAT"
-    render_bind_cast = True
+    render_bind_cast = False
 
     def __init__(self, precision=None, **kwargs):
         # DECFLOAT (Numeric) accepts all parameters
@@ -140,7 +140,7 @@ class FBREAL(FBFLOAT):
 
 class FBDECIMAL(sqltypes.DECIMAL):
     __visit_name__ = "DECIMAL"
-    render_bind_cast = True
+    render_bind_cast = False
 
     def __init__(self, **kwargs: Any):
         kwargs["asdecimal"] = True
@@ -155,7 +155,7 @@ class FBDECIMAL(sqltypes.DECIMAL):
 
 class FBNUMERIC(sqltypes.NUMERIC):
     __visit_name__ = "NUMERIC"
-    render_bind_cast = True
+    render_bind_cast = False
 
     def __init__(self, **kwargs: Any):
         kwargs.setdefault("asdecimal", True)
@@ -169,19 +169,19 @@ class FBNUMERIC(sqltypes.NUMERIC):
 
 
 class FBDATE(sqltypes.DATE):
-    render_bind_cast = True
+    render_bind_cast = False
 
 
 class FBTIME(sqltypes.TIME):
-    render_bind_cast = True
+    render_bind_cast = False
 
 
 class FBTIMESTAMP(sqltypes.TIMESTAMP):
-    render_bind_cast = True
+    render_bind_cast = False
 
 
 class _FBInteger(sqltypes.Integer):
-    render_bind_cast = True
+    render_bind_cast = False
 
 
 class FBSMALLINT(_FBInteger):
@@ -201,12 +201,12 @@ class FBINT128(_FBInteger):
 
 
 class FBBOOLEAN(sqltypes.BOOLEAN):
-    render_bind_cast = True
+    render_bind_cast = False
 
 
 class FBBLOB(sqltypes.BLOB):
     __visit_name__ = "BLOB"  # BLOB SUB_TYPE 0 (BINARY)
-    render_bind_cast = True
+    render_bind_cast = False
 
     def __init__(self, segment_size=None):
         super().__init__()
@@ -222,7 +222,7 @@ class FBBLOB(sqltypes.BLOB):
 
 class FBTEXT(sqltypes.TEXT):
     __visit_name__ = "BLOB"  # BLOB SUB_TYPE 1 (TEXT)
-    render_bind_cast = True
+    render_bind_cast = False
 
     def __init__(self, segment_size=None, charset=None, collation=None):
         super().__init__()
